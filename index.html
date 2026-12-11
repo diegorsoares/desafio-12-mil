@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desafio dos R$ 12.000</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;padding:10px;background:#e9edf2;color:#172033}
+main{max-width:900px;margin:auto}
+h1{font-size:21px;margin:0 0 5px}
+.intro{font-size:12px;color:#465268;margin:0 0 9px}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:9px 0}
+.box{background:#fff;border:1px solid #cbd3df;border-radius:8px;padding:8px;min-width:0}
+.label{font-size:11px;color:#526078}
+.value{font-size:17px;font-weight:bold;margin-top:3px;overflow-wrap:anywhere;color:#172033}
+.progress{height:6px;background:#d5dbe4;border-radius:20px;overflow:hidden;margin-top:6px}
+.bar{height:100%;width:0;background:#16834a}
+.controls{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+button{border:0;border-radius:6px;padding:6px 9px;font-size:11px;cursor:pointer}
+.secondary{background:#cbd5e1;color:#172033;border:1px solid #aeb9c8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(55px,1fr));gap:5px}
+.item{background:#fff;color:#172033;border:2px solid #9aa8bb;border-radius:7px;padding:7px 1px;text-align:center;min-width:0;min-height:39px;font-weight:700;white-space:nowrap;font-size:10px;line-height:1}
+.item.done{background:#c9f0d7;border-color:#16834a;color:#07552d}
+.hint{font-size:10px;color:#526078;margin-top:8px}
+@media(max-width:600px){
+ .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:4px}
+ .item{min-height:36px;padding:5px 0;font-size:9px}
+}
+</style>
+</head>
+<body><main>
+<h1>Desafio dos R$ 12.000</h1>
+<p class="intro">Clique no valor que você guardou. O botão ficará verde. Clique novamente para desmarcar.</p>
+<section class="summary">
+<div class="box"><div class="label">Total guardado</div><div class="value" id="total">R$ 0,00</div><div class="progress"><div class="bar" id="bar"></div></div><div class="label" id="percent">0% da meta</div></div>
+<div class="box"><div class="label">Falta para a meta</div><div class="value" id="remaining">R$ 12.000,00</div></div>
+<div class="box"><div class="label">Selecionados</div><div class="value" id="count">0 de 155</div></div>
+<div class="box"><div class="label">Valores pendentes</div><div class="value" id="pendingCount">155</div></div>
+</section>
+<div class="controls">
+<button class="secondary" id="all">Todos os valores</button>
+<button class="secondary" id="pending">Só pendentes</button>
+<button class="secondary" id="selected">Só selecionados</button>
+<button class="secondary" id="reset">Limpar marcações</button>
+</div>
+<div class="grid" id="grid"></div>
+<p class="hint">As marcações são salvas automaticamente neste navegador e aparelho. Abra este arquivo .html sempre no mesmo navegador.</p>
+</main>
+<script>
+(()=>{
+const KEY="desafio-12000-marcacoes-v1";
+const values=Array.from({length:155},(_,i)=>i+1);
+let chosen=new Set(),filter="all";
+try{const saved=JSON.parse(localStorage.getItem(KEY)||"[]");chosen=new Set(saved.filter(n=>Number.isInteger(n)&&n>=1&&n<=155));}catch(e){}
+const money=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const grid=document.getElementById("grid");
+function render(){
+ const total=[...chosen].reduce((s,n)=>s+n,0);
+ const pending=values.filter(n=>!chosen.has(n));
+ document.getElementById("total").textContent=money(total);
+ document.getElementById("remaining").textContent=money(Math.max(0,12000-total));
+ document.getElementById("count").textContent=`${chosen.size} de 155`;
+ document.getElementById("pendingCount").textContent=pending.length;
+ const pct=Math.min(100,total/12000*100);
+ document.getElementById("bar").style.width=pct+"%";
+ document.getElementById("percent").textContent=pct.toFixed(1).replace(".",",")+"% da meta";
+ grid.innerHTML="";
+ values.filter(n=>filter==="all"||(filter==="selected"?chosen.has(n):!chosen.has(n))).forEach(n=>{
+   const done=chosen.has(n),item=document.createElement("button");
+   item.type="button";item.className="item"+(done?" done":"");
+   item.setAttribute("aria-pressed",String(done));
+   item.textContent=`R$ ${n}`;
+   item.onclick=()=>{
+     if(chosen.has(n))chosen.delete(n);else chosen.add(n);
+     localStorage.setItem(KEY,JSON.stringify([...chosen].sort((a,b)=>a-b)));
+     render();
+   };
+   grid.appendChild(item);
+ });
+}
+document.getElementById("all").onclick=()=>{filter="all";render()};
+document.getElementById("pending").onclick=()=>{filter="pending";render()};
+document.getElementById("selected").onclick=()=>{filter="selected";render()};
+document.getElementById("reset").onclick=()=>{if(confirm("Apagar todas as marcações?")){chosen.clear();localStorage.removeItem(KEY);filter="all";render()}};
+render();
+})();
+</script>
+</body></html>
