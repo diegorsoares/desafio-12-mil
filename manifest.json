@@ -1,0 +1,12 @@
+
+{
+  "name": "Meu Desafio dos 12 Mil",
+  "short_name": "Desafio 12 Mil",
+  "description": "Meu aplicativo para acompanhar minha meta de juntar R$ 12.000.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#16834a"
+}
